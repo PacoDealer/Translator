@@ -3,4 +3,6 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
-CMD ["uvicorn", "backend.api:app", "--host", "0.0.0.0", "--port", "8000"]
+# PORT is injected by Cloud Run; DISPLAY_UI=false prevents browser launch in containers
+ENV DISPLAY_UI=false
+CMD ["sh", "-c", "python ui/app.py"]

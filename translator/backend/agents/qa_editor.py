@@ -1,6 +1,6 @@
 import json
-from langchain_ollama import ChatOllama
 from langchain_core.messages import SystemMessage, HumanMessage
+from ._llm import get_llm
 
 _SYSTEM = """You are a senior editor reviewing a translation from East Asian to English.
 Score the translation from 0 to 100 and identify specific problems.
@@ -16,7 +16,7 @@ Output ONLY this JSON (no markdown fences):
 
 
 def review(source_text: str, translated_text: str, model: str = "qwen3:8b") -> tuple[int, str]:
-    llm = ChatOllama(model=model, temperature=0)
+    llm = get_llm(model, 0.0)
     prompt = f"ORIGINAL:\n{source_text}\n\nTRANSLATION:\n{translated_text}"
     resp = llm.invoke([SystemMessage(content=_SYSTEM), HumanMessage(content=prompt)])
     data = json.loads(resp.content.strip())

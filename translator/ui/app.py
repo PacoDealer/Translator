@@ -502,4 +502,14 @@ def glossary_page() -> None:
     _reload()
 
 
-ui.run(title="Translator", dark=True, port=8080, show=True, favicon="📖")
+import os as _os
+_port = int(_os.getenv("PORT", "8080"))
+ui.run(
+    title="Translator",
+    dark=True,
+    port=_port,
+    host="0.0.0.0",
+    reload=False,
+    show=_os.getenv("DISPLAY_UI", "true").lower() == "true",
+    favicon="📖",
+)

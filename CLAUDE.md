@@ -13,6 +13,14 @@ NOT flat MTL — preserves tone, honorifics, cultural nuance, genre terminology 
 - `RESEARCH.md` — model choices, dataset decisions, pipeline research
 - `LEARNINGS.md` — non-obvious insights that save days of work
 
+## Session close — mandatory every session
+1. Update `CLAUDE.md` current state (Done/Pending sections)
+2. Update `ARCHITECTURE.md` if any structural changes
+3. Update `LEARNINGS.md` with any non-obvious discoveries
+4. Commit all changes: `git add -A && git commit -m "..."`
+5. Push: `git push`
+No exceptions — every session ends with a push.
+
 ## Architecture (4-agent LangGraph pipeline)
 ```
 Cultural Analyst → Glossary Enforcer → Prose Architect ⇄ QA Editor (loop ≤3x if score < 85)
@@ -73,19 +81,29 @@ translator/tests/test_pipeline.py LangGraph pipeline smoke test (1 test, mocked)
 - No hardcoded API keys — model name is always a parameter
 - Temperature: 0.0 for Analyst/Enforcer/QA; 0.3 for Prose Architect only
 
-## Current state (post session 3 — 2026-04-18)
+## GitHub repo
+https://github.com/PacoDealer/Translator  ← push here every session
+
+## Current state (post session 4 — 2026-04-19)
 
 **Done:**
 - Full 4-agent LangGraph pipeline (Cultural Analyst → Glossary Enforcer → Prose Architect ⇄ QA Editor)
 - FastAPI REST server with `/health`, `/translate`, `/glossary` endpoints
-- NiceGUI browser UI (`ui/app.py`) — 5-zone CAT layout, live agent progress, glossary management
+- NiceGUI browser UI (`ui/app.py`) — 5-zone CAT layout, live agent progress, clickable chapter history
 - Chapter persistence (SQLite via `backend/chapters.py`) — history survives restarts, auto-loaded per novel_id
-- Glossary manager at `/glossary` — full CRUD (add/delete/lock-toggle), filter, export JSON, import JSON
-- 6 tests passing (test_pipeline.py + test_api.py) with shared fixtures in conftest.py
+- Glossary manager at `/glossary` — full CRUD (add/delete/lock-toggle), filter, export/import JSON
+- Cloud deployment infrastructure:
+  - `backend/agents/_llm.py` — `get_llm()` factory reads `OLLAMA_BASE_URL` env var
+  - `deploy.sh` — one-command Cloud Run deploy with Cloud Storage SQLite mount
+  - `firebase.json` — Firebase Hosting rewrite to Cloud Run
+  - `translator/.env.example` — all env vars documented
+  - Dockerfile updated: runs `ui/app.py`, PORT from env, headless-safe
+- 6 tests passing — pipeline test now uses `glossary_db` fixture (isolated from real DB)
 - Python 3.11 venv at `translator/.venv`
 
 **Pending:**
 - Ollama must be running for real translations (`ollama pull qwen3:8b && ollama serve`)
+- Cloud Run deploy not yet executed — user needs to: enable Cloud Run API, install cloudflared, run `./deploy.sh <tunnel-url>`
 - iOS/Yomi integration — after Yomi is complete
 
 ## Future integrations

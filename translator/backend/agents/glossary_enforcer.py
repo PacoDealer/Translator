@@ -1,13 +1,13 @@
-from langchain_ollama import ChatOllama
 from langchain_core.messages import HumanMessage
 from ..glossary import get_all, add_term, format_for_prompt
 from ..models import CulturalMetadata, GlossaryTerm
+from ._llm import get_llm
 
 
 def enforce(novel_id: str, metadata: CulturalMetadata, model: str = "qwen3:8b") -> tuple[str, list[GlossaryTerm]]:
     existing = {t.original for t in get_all(novel_id)}
     new_terms: list[GlossaryTerm] = []
-    llm = ChatOllama(model=model, temperature=0)
+    llm = get_llm(model, 0.0)
 
     for term in metadata.murim_terms:
         if term not in existing:

@@ -1,7 +1,7 @@
 import json
-from langchain_ollama import ChatOllama
 from langchain_core.messages import SystemMessage, HumanMessage
 from ..models import CulturalMetadata
+from ._llm import get_llm
 
 _SYSTEM = """You are a linguistics expert specializing in East Asian literature (Chinese, Korean, Japanese).
 Analyze the provided text and output ONLY a valid JSON object with exactly these fields:
@@ -16,7 +16,7 @@ Output ONLY the JSON. No explanation, no markdown fences."""
 
 
 def analyze(text: str, model: str = "qwen3:8b") -> CulturalMetadata:
-    llm = ChatOllama(model=model, temperature=0)
+    llm = get_llm(model, 0.0)
     resp = llm.invoke([SystemMessage(content=_SYSTEM), HumanMessage(content=text)])
     data = json.loads(resp.content.strip())
     return CulturalMetadata(**data)

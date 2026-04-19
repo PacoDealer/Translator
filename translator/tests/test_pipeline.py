@@ -25,19 +25,19 @@ def _mock_ollama(content: str):
     return m
 
 
-def test_full_pipeline_runs():
-    with (
-        patch("backend.agents.cultural_analyst.ChatOllama") as MockA,
-        patch("backend.agents.glossary_enforcer.ChatOllama") as MockG,
-        patch("backend.agents.prose_architect.ChatOllama") as MockP,
-        patch("backend.agents.qa_editor.ChatOllama") as MockQ,
-    ):
-        MockA.return_value.invoke.return_value = _mock_ollama(json.dumps(_METADATA))
-        MockG.return_value.invoke.return_value = _mock_ollama("Internal Energy")
-        MockP.return_value.invoke.return_value = _mock_ollama(
-            "He stood at the mountain's peak, gazing at the distant city, his heart ablaze with the fire of vengeance."
-        )
-        MockQ.return_value.invoke.return_value = _mock_ollama(json.dumps(_QA_PASS))
+def test_full_pipeline_runs(glossary_db):
+    with patch("backend.agents._llm.ChatOllama") as MockLLM:
+        # Each agent calls ChatOllama() → returns an instance → .invoke() returns a response.
+        # side_effect cycles through responses in call order: analyst, enforcer term, prose, qa.
+        MockLLM.return_value.invoke.side_effect = [
+            _mock_ollama(json.dumps(_METADATA)),           # cultural_analyst
+            _mock_ollama("Internal Energy"),                # glossary_enforcer (1 term)
+            _mock_ollama(                                   # prose_architect
+                "He stood at the mountain's peak, gazing at the distant city, "
+                "his heart ablaze with the fire of vengeance."
+            ),
+            _mock_ollama(json.dumps(_QA_PASS)),            # qa_editor
+        ]
 
         graph = build_graph()
         result = graph.invoke({

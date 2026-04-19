@@ -1,7 +1,8 @@
+import os
 from pathlib import Path
 import sqlite3
 
-DB_PATH = Path("data/glossary.db")
+DB_PATH = Path(os.getenv("DATA_DIR", "data")) / "glossary.db"
 
 
 def _conn() -> sqlite3.Connection:

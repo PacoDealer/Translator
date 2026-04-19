@@ -1,6 +1,6 @@
-from langchain_ollama import ChatOllama
 from langchain_core.messages import SystemMessage, HumanMessage
 from ..models import CulturalMetadata
+from ._llm import get_llm
 
 _SYSTEM = """You are a fantasy novelist adapting a foreign story into English.
 Your style: punchy, immersive, rhythmic — like Brandon Sanderson or Will Wight.
@@ -14,7 +14,7 @@ Output ONLY the translated English text. No explanations."""
 
 
 def translate(source_text: str, metadata: CulturalMetadata, glossary: str, critique: str = "", model: str = "qwen3:8b") -> str:
-    llm = ChatOllama(model=model, temperature=0.3)
+    llm = get_llm(model, 0.3)
     context = f"""Cultural Analysis:
 - Speaker Hierarchy: {metadata.speaker_hierarchy}
 - Tone: {metadata.tone}
